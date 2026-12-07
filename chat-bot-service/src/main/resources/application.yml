@@ -5,6 +5,8 @@ server:
 spring:
   application:
     name: chat-bot-service
+  config:
+    import: optional:configserver:http://localhost:8889
 
   ai:
     mcp:
@@ -13,4 +15,12 @@ spring:
         version: 1.0.0
         type: SYNC
         protocol: STREAMABLE
-        instructions: "Assistant bancaire permettant de consulter les bénéficiaires et les virements."
+        instructions: "Assistant bancaire permettant de consulter les bï¿½nï¿½ficiaires et les virements."
+
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true

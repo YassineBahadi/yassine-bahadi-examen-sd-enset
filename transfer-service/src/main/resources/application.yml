@@ -5,6 +5,8 @@ server:
 spring:
   application:
     name: transfer-service
+  config:
+    import: optional:configserver:http://localhost:8889
 
   datasource:
     url: jdbc:h2:file:./data/transfer-db
@@ -25,3 +27,11 @@ spring:
 axon:
   axonserver:
     servers: localhost:8124
+
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
