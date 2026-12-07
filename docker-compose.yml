@@ -1,5 +1,17 @@
 
 services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.2
+    container_name: keycloak
+    command: start-dev
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin123
+    ports:
+      - "8180:8080"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+    restart: unless-stopped
   axon-server:
     image: axoniq/axonserver:latest
     container_name: axon-server
@@ -18,6 +30,8 @@ services:
 volumes:
   axon-data:
   axon-events:
+  keycloak-data:
+
 
 networks:
   bank-network:
