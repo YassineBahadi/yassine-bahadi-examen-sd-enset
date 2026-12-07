@@ -1,0 +1,16 @@
+
+server:
+  port: 8083
+
+spring:
+  application:
+    name: chat-bot-service
+
+  ai:
+    mcp:
+      server:
+        name: bank-assistant
+        version: 1.0.0
+        type: SYNC
+        protocol: STREAMABLE
+        instructions: "Assistant bancaire permettant de consulter les bénéficiaires et les virements."
