@@ -1,0 +1,24 @@
+
+services:
+  axon-server:
+    image: axoniq/axonserver:latest
+    container_name: axon-server
+    hostname: axon-server
+    ports:
+      - "8024:8024"
+      - "8124:8124"
+    environment:
+      AXONIQ_AXONSERVER_DEVMODE_ENABLED: "true"
+    volumes:
+      - axon-data:/axonserver/data
+      - axon-events:/axonserver/events
+    networks:
+      - bank-network
+
+volumes:
+  axon-data:
+  axon-events:
+
+networks:
+  bank-network:
+    driver: bridge
