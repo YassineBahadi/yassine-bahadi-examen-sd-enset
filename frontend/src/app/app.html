@@ -1,0 +1,259 @@
+<div class="app-container">
+
+  <header class="header">
+    <div>
+      <h1>ENSET Bank</h1>
+      <p>Application de gestion bancaire</p>
+    </div>
+    <span class="status">● Services connectés</span>
+  </header>
+
+  <nav class="navigation">
+    <button
+      [class.active]="activeTab === 'beneficiaries'"
+      (click)="activeTab = 'beneficiaries'">
+      Bénéficiaires
+    </button>
+
+    <button
+      [class.active]="activeTab === 'transfers'"
+      (click)="activeTab = 'transfers'">
+      Virements
+    </button>
+
+    <button
+      [class.active]="activeTab === 'chat'"
+      (click)="activeTab = 'chat'">
+      Assistant bancaire
+    </button>
+  </nav>
+
+  <div *ngIf="successMessage" class="alert success">
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="errorMessage" class="alert error">
+    {{ errorMessage }}
+  </div>
+
+  <!-- BENEFICIARIES -->
+
+  <section *ngIf="activeTab === 'beneficiaries'">
+
+    <h2>Gestion des bénéficiaires</h2>
+
+    <div class="card">
+      <h3>Ajouter un bénéficiaire</h3>
+
+      <form (ngSubmit)="addBeneficiary()">
+
+        <div class="form-grid">
+          <input
+            name="firstName"
+            [(ngModel)]="beneficiaryForm.firstName"
+            placeholder="Prénom"
+            required>
+
+          <input
+            name="lastName"
+            [(ngModel)]="beneficiaryForm.lastName"
+            placeholder="Nom"
+            required>
+
+          <input
+            name="rib"
+            [(ngModel)]="beneficiaryForm.rib"
+            placeholder="RIB (24 chiffres)"
+            required>
+
+          <select
+            name="personType"
+            [(ngModel)]="beneficiaryForm.personType">
+            <option value="PHYSICAL">Personne physique</option>
+            <option value="LEGAL">Personne morale</option>
+          </select>
+        </div>
+
+        <button class="primary" type="submit">
+          Ajouter
+        </button>
+
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Liste des bénéficiaires</h3>
+
+      <table>
+        <thead>
+        <tr>
+          <th>Prénom</th>
+          <th>Nom</th>
+          <th>RIB</th>
+          <th>Type</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr *ngFor="let beneficiary of beneficiaries">
+          <td>{{ beneficiary.firstName }}</td>
+          <td>{{ beneficiary.lastName }}</td>
+          <td>{{ beneficiary.rib }}</td>
+          <td>{{ beneficiary.personType }}</td>
+        </tr>
+
+        <tr *ngIf="beneficiaries.length === 0">
+          <td colspan="4">Aucun bénéficiaire trouvé.</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+  <!-- TRANSFERS -->
+
+  <section *ngIf="activeTab === 'transfers'">
+
+    <h2>Gestion des virements</h2>
+
+    <div class="card">
+      <h3>Créer un virement</h3>
+
+      <form (ngSubmit)="addTransfer()">
+
+        <div class="form-grid">
+
+          <select
+            name="beneficiaryId"
+            [(ngModel)]="transferForm.beneficiaryId"
+            required>
+            <option value="">Choisir un bénéficiaire</option>
+
+            <option
+              *ngFor="let beneficiary of beneficiaries"
+              [value]="beneficiary.id">
+              {{ beneficiary.firstName }} {{ beneficiary.lastName }}
+            </option>
+          </select>
+
+          <input
+            name="sourceRib"
+            [(ngModel)]="transferForm.sourceRib"
+            placeholder="RIB source"
+            required>
+
+          <input
+            type="number"
+            name="amount"
+            [(ngModel)]="transferForm.amount"
+            placeholder="Montant"
+            min="0.01"
+            required>
+
+          <input
+            name="description"
+            [(ngModel)]="transferForm.description"
+            placeholder="Description">
+
+          <select
+            name="type"
+            [(ngModel)]="transferForm.type">
+            <option value="NORMAL">Normal</option>
+            <option value="INSTANT">Instantané</option>
+          </select>
+
+        </div>
+
+        <button class="primary" type="submit">
+          Créer le virement
+        </button>
+
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Liste des virements</h3>
+
+      <table>
+        <thead>
+        <tr>
+          <th>Identifiant</th>
+          <th>Montant</th>
+          <th>Type</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr *ngFor="let transfer of transfers">
+          <td>{{ transfer.id }}</td>
+          <td>{{ transfer.amount }}</td>
+          <td>{{ transfer.type }}</td>
+          <td>
+              <span class="status-label">
+                {{ transfer.status }}
+              </span>
+          </td>
+          <td>
+            <button
+              *ngIf="transfer.status === 'PENDING'"
+              class="small-button"
+              (click)="changeStatus(transfer, 'EXECUTED')">
+              Exécuter
+            </button>
+
+            <button
+              *ngIf="transfer.status === 'PENDING'"
+              class="danger-button"
+              (click)="changeStatus(transfer, 'REJECTED')">
+              Rejeter
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="transfers.length === 0">
+          <td colspan="5">Aucun virement trouvé.</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+  <!-- CHATBOT -->
+
+  <section *ngIf="activeTab === 'chat'">
+
+    <h2>Assistant bancaire</h2>
+
+    <div class="card chat-card">
+
+      <div class="chat-message">
+        <strong>Assistant :</strong>
+        <p>Bonjour ! Comment puis-je vous aider ?</p>
+      </div>
+
+      <div *ngIf="chatResponse" class="chat-message response">
+        <strong>Assistant :</strong>
+        <p>{{ chatResponse }}</p>
+      </div>
+
+      <form (ngSubmit)="sendChatMessage()" class="chat-form">
+        <input
+          name="message"
+          [(ngModel)]="message"
+          placeholder="Posez votre question..."
+          required>
+
+        <button class="primary" type="submit">
+          Envoyer
+        </button>
+      </form>
+
+    </div>
+
+  </section>
+
+</div>
